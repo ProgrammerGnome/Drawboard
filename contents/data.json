@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "art_1798555572734",
+    "title": "Nr.1.",
+    "imagePath": "contents/art_1798555572734.jpg",
+    "imageUrl": "https://raw.githubusercontent.com/ProgrammerGnome/Drawboard/main/contents/art_1798555572734.jpg",
+    "mimeType": "image/jpeg",
+    "critique": "Üdvözlöm! Örömmel látom",
+    "createdAt": "2026-12-29T14:46:20.768Z"
+  }
+]
