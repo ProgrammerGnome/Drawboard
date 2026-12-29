@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajzfal - AI tutorral</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="chalkboard-frame">
+        <!-- Fejléc -->
+        <header class="board-header">
+            <div>
+                <h1 class="chalk-title">Rajzfal</h1>
+                <p class="header-subtitle chalk-font">Töltsd fel a rajzaidat, és kérj róluk tárgyilagos kritikát egy LLM-től!</p>
+            </div>
+            <div class="header-actions">
+                <button id="openSettingsBtn" class="btn-icon" title="GitHub & API Beállítások">⚙️ Beállítások</button>
+                <button id="openUploadBtn" class="btn-add" title="Új rajz feltöltése">+</button>
+            </div>
+        </header>
+
+        <!-- Wallboard / Képek rácsa -->
+        <main id="wallGrid" class="wall-grid">
+            <!-- A kártyák a contents/data.json-ból töltődnek be -->
+        </main>
+
+        <!-- Tábla alja (Krétatartó + Szivacs API számlálóval) -->
+        <footer class="board-ledge">
+            <div id="storageStatus" class="chalk-font" style="font-size: 1rem;">
+                Tárolás: GitHub <code>contents/</code> mappa
+            </div>
+
+            <div class="sponge-widget" title="Aktuális napi Gemini API használat">
+                <span>🧽</span>
+                <span class="sponge-count">API: <span id="apiUsageCount">0</span> / <span id="apiUsageLimit">15</span></span>
+                <button id="resetSpongeBtn" class="btn-reset-sponge" title="Számláló nullázása">Nulláz</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Feltöltés Modális Ablak -->
+    <div id="uploadModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button class="modal-close" data-close="uploadModal">&times;</button>
+            <h2 style="margin-bottom: 18px;">Új rajz feltöltése</h2>
+
+            <div class="form-group">
+                <label for="artTitleInput">Rajz címe (opcionális)</label>
+                <input type="text" id="artTitleInput" placeholder="Pl. Naplemente a tónál">
+            </div>
+
+            <div class="form-group">
+                <label for="artFileInput">Kép kiválasztása</label>
+                <input type="file" id="artFileInput" accept="image/*">
+            </div>
+
+            <div class="modal-buttons">
+                <button id="uploadOnlyBtn" class="btn-secondary">Csak feltöltés</button>
+                <button id="uploadAndCritiqueBtn" class="btn-primary">Feltöltés + kritika az LLM-től</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nagyított kép és kritika Modális Ablak -->
+    <div id="detailModal" class="modal-overlay hidden">
+        <div class="modal-box modal-large">
+            <button class="modal-close" data-close="detailModal">&times;</button>
+            <div class="detail-image-pane">
+                <img id="detailImage" src="" alt="Feltöltött rajz">
+            </div>
+            <div class="detail-text-pane">
+                <h2 id="detailTitle">Rajz címe</h2>
+                <div id="detailCritique" class="detail-critique-body"></div>
+                <div class="detail-footer">
+                    <button id="detailRequestCritiqueBtn" class="btn-primary">Kritika kérése az LLM-től</button>
+                    <button id="detailDeleteBtn" class="btn-danger">Törlés a tábláról</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Beállítások Modális Ablak -->
+    <div id="settingsModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <button class="modal-close" data-close="settingsModal">&times;</button>
+            <h2 style="margin-bottom: 8px;">Beállítások</h2>
+            <p style="font-size: 0.83rem; color: #555; margin-bottom: 16px;">
+                A kulcsok és tokenek csak a saját böngésződben (<code>localStorage</code>) mentődnek el, és felülírják a <code>config.js</code> üres mezőit.
+            </p>
+
+            <div class="form-group">
+                <label for="apiKeyInput">Google Gemini API kulcs</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+            </div>
+
+            <hr class="settings-divider">
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">GitHub <code>contents/</code> tárolás</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ghOwnerInput">Felhasználónév (owner)</label>
+                    <input type="text" id="ghOwnerInput" placeholder="pl. kovacsjanos">
+                </div>
+                <div class="form-group">
+                    <label for="ghRepoInput">Repository neve</label>
+                    <input type="text" id="ghRepoInput" placeholder="pl. rajzfal">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ghBranchInput">Branch</label>
+                    <input type="text" id="ghBranchInput" placeholder="main">
+                </div>
+                <div class="form-group">
+                    <label for="ghTokenInput">GitHub Token (Contents R/W)</label>
+                    <input type="password" id="ghTokenInput" placeholder="github_pat_...">
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-secondary" data-close="settingsModal">Mégse</button>
+                <button id="saveSettingsBtn" class="btn-primary">Mentés</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

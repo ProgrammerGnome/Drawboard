@@ -1,0 +1,503 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap');
+
+:root {
+    --chalkboard-bg: #26362c;
+    --chalkboard-dark: #1d2a22;
+    --wood-frame: #5c3a21;
+    --wood-highlight: #7a4e2d;
+    --chalk-white: #f4f4f0;
+    --chalk-muted: #cfd6cf;
+    --chalk-yellow: #f6e58d;
+    --chalk-pink: #ffbe76;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #161817;
+    color: var(--chalk-white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Krétatábla keret és háttér */
+.chalkboard-frame {
+    flex: 1;
+    margin: 16px;
+    border: 14px solid var(--wood-frame);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 0 0 2px var(--wood-highlight),
+        0 10px 30px rgba(0, 0, 0, 0.7),
+        inset 0 0 80px rgba(0, 0, 0, 0.45);
+    background-color: var(--chalkboard-bg);
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.chalk-font {
+    font-family: 'Patrick Hand', cursive;
+}
+
+.chalk-title {
+    font-family: 'Caveat', cursive;
+}
+
+/* Fejléc */
+.board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 32px;
+    border-bottom: 1px dashed rgba(244, 244, 240, 0.25);
+}
+
+.board-header h1 {
+    font-size: 2.6rem;
+    letter-spacing: 1px;
+    color: var(--chalk-white);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+}
+
+.header-subtitle {
+    font-size: 1rem;
+    color: var(--chalk-muted);
+    margin-top: -4px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Gombok */
+.btn-add {
+    background-color: var(--chalk-yellow);
+    color: #242118;
+    border: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-add:hover {
+    transform: scale(1.08);
+    background-color: #fff2a6;
+}
+
+.btn-icon {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--chalk-white);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.15s;
+}
+
+.btn-icon:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* Fal / Galéria rács */
+.wall-grid {
+    flex: 1;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 32px;
+    align-content: start;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--chalk-muted);
+    font-size: 1.4rem;
+}
+
+/* Rajzkártya (feltűzött lap) */
+.art-card {
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease;
+}
+
+.art-card:hover {
+    transform: translateY(-4px);
+}
+
+.art-image-wrapper {
+    position: relative;
+    background: #fcfcf8;
+    padding: 10px 10px 20px 10px;
+    border-radius: 3px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+}
+
+/* Kis gombostű effekt */
+.art-image-wrapper::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff7675, #c0392b);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.art-image-wrapper img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #e2e2dc;
+}
+
+.art-title {
+    color: #2c2c2c;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 8px;
+}
+
+/* Kritika szöveg krétával a kép alatt */
+.chalk-critique-preview {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.08rem;
+    line-height: 1.4;
+    color: var(--chalk-white);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-left: 2px solid rgba(246, 229, 141, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.15s;
+}
+
+.chalk-critique-preview:hover {
+    color: var(--chalk-yellow);
+}
+
+.btn-critique-request {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--chalk-yellow);
+    border: 1px dashed var(--chalk-yellow);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn-critique-request:hover {
+    background: rgba(246, 229, 141, 0.12);
+}
+
+.btn-critique-request:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Tábla alja és Szivacs (API limit számláló) */
+.board-ledge {
+    background: linear-gradient(180deg, #4b2e19 0%, #3a2212 100%);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 3px solid #6e4526;
+    font-size: 0.85rem;
+    color: #e6d8cc;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sponge-widget {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #d9a738;
+    background-image: radial-gradient(rgba(120, 75, 10, 0.28) 1.5px, transparent 1.5px);
+    background-size: 10px 10px;
+    color: #2b1d07;
+    padding: 8px 18px;
+    border-radius: 10px;
+    border-bottom: 5px solid #9c7119;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    font-weight: 600;
+}
+
+.sponge-count {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.btn-reset-sponge {
+    background: rgba(43, 29, 7, 0.15);
+    border: none;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    color: #2b1d07;
+    font-weight: 600;
+}
+
+.btn-reset-sponge:hover {
+    background: rgba(43, 29, 7, 0.28);
+}
+
+/* Modális ablakok */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-box {
+    background: #ffffff;
+    color: #1f2421;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-box.modal-large {
+    max-width: 960px;
+    padding: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+}
+
+.modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: rgba(0, 0, 0, 0.08);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #333;
+}
+
+.modal-close:hover {
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 5px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="file"],
+.form-group textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.92rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.settings-divider {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 18px 0 14px 0;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.btn-primary {
+    background: #26362c;
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #334a3c;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.btn-secondary {
+    background: #e5e7eb;
+    color: #1f2421;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #d1d5db;
+}
+
+.btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+/* Nagyított nézet elrendezés */
+.detail-image-pane {
+    background: #141715;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    min-height: 360px;
+}
+
+.detail-image-pane img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.detail-text-pane {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.detail-text-pane h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    color: #111827;
+}
+
+.detail-critique-body {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #374151;
+    white-space: pre-wrap;
+    flex: 1;
+}
+
+.detail-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Mobil nézet */
+@media (max-width: 768px) {
+    .chalkboard-frame {
+        margin: 8px;
+        border-width: 8px;
+    }
+    .board-header {
+        padding: 16px 20px;
+    }
+    .board-header h1 {
+        font-size: 2rem;
+    }
+    .wall-grid {
+        padding: 20px;
+    }
+    .modal-box.modal-large {
+        grid-template-columns: 1fr;
+    }
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    .board-ledge {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+}
