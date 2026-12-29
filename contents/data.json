@@ -1,5 +1,14 @@
 [
   {
+    "id": "art_1798555933882",
+    "title": "Nr.2.",
+    "imagePath": "contents/art_1798555933882.jpg",
+    "imageUrl": "https://raw.githubusercontent.com/ProgrammerGnome/Drawboard/main/contents/art_1798555933882.jpg",
+    "mimeType": "image/jpeg",
+    "critique": "",
+    "createdAt": "2026-12-29T14:52:16.150Z"
+  },
+  {
     "id": "art_1798555862407",
     "title": "Nr.1.",
     "imagePath": "contents/art_1798555862407.jpg",
