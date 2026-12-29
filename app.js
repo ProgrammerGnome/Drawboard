@@ -548,6 +548,19 @@ async function callGeminiCritique(base64Data, mimeType) {
     return text;
 }
 
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const result = typeof reader.result === 'string' ? reader.result : '';
+            const base64 = result.includes(',') ? result.split(',')[1] : result;
+            resolve(base64);
+        };
+        reader.onerror = () => reject(reader.error || new Error('Nem sikerült beolvasni a képet.'));
+        reader.readAsDataURL(blob);
+    });
+}
+
 function escapeHtml(str) {
     return String(str)
         .replace(/&/g, '&amp;')
