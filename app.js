@@ -457,34 +457,40 @@ async function requestCritiqueForArtwork(id, buttonEl = null) {
         buttonEl.textContent = '⏳ Elemzés...';
     }
 
+    let critiqueText = '';
+
     try {
-        // Kép letöltése base64-ként a Gemini számára
         const imgRes = await fetch(art.imageUrl);
+        if (!imgRes.ok) {
+            throw new Error(`Nem sikerült betölteni a képet (${imgRes.status})`);
+        }
         const blob = await imgRes.blob();
         const base64Image = await blobToBase64(blob);
 
-        const critiqueText = await callGeminiCritique(base64Image, art.mimeType || blob.type || 'image/jpeg');
-        art.critique = critiqueText;
-
-        await saveDataJsonToGitHub(`LLM kritika hozzáadva: ${art.title}`);
+        critiqueText = await callGeminiCritique(base64Image, art.mimeType || blob.type || 'image/jpeg');
         incrementUsage();
+    } catch (err) {
+        alert('Hiba a Gemini kritika készítése során: ' + err.message);
+        if (buttonEl) {
+            buttonEl.disabled = false;
+            buttonEl.textContent = originalText;
+        }
+        return;
+    }
+
+    try {
+        art.critique = critiqueText;
+        await saveDataJsonToGitHub(`AI kritika hozzáadva: ${art.title}`);
         renderWall();
     } catch (err) {
-        alert('Hiba a kritika készítése/mentése során: ' + err.message);
+        // Ha a GitHub mentés sikertelen, a böngészőben azért frissítjük, de jelezzük a mentési hibát
+        renderWall();
+        alert('A kritika elkészült, de a GitHub contents/data.json mentése hibára futott: ' + err.message);
         if (buttonEl) {
             buttonEl.disabled = false;
             buttonEl.textContent = originalText;
         }
     }
-}
-
-function blobToBase64(blob) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-    });
 }
 
 // Gemini API hívás
@@ -510,7 +516,11 @@ async function callGeminiCritique(base64Data, mimeType) {
                         }
                     }
                 ]
-            }]
+            }],
+            generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 2048
+            }
         })
     });
 
@@ -520,7 +530,22 @@ async function callGeminiCritique(base64Data, mimeType) {
     }
 
     const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nem érkezett szöveges válasz az AI-tól.';
+    const candidate = data.candidates?.[0];
+    const parts = candidate?.content?.parts || [];
+    const text = parts
+        .map(p => (typeof p.text === 'string' ? p.text : ''))
+        .join('')
+        .trim();
+
+    if (!text) {
+        throw new Error('Nem érkezett szöveges válasz az AI-tól.');
+    }
+
+    if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+        return `${text}\n\n[Megjegyzés: a válasz befejezési állapota: ${candidate.finishReason}]`;
+    }
+
+    return text;
 }
 
 function escapeHtml(str) {
